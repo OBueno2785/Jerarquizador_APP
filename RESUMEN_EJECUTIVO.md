@@ -57,7 +57,9 @@ escala común y se ponderan.
   obligatorio, ese indicador no discrimina: se retira y su peso se reparte entre los demás,
   manteniendo el bloque en 85 %. Un mismo indicador puede pesar distinto en Salud y en Transporte.
 - **Línea de corte.** Percentil 70 **de cada sector**: solo avanza el tercio superior. La norma ordena
-  y corta por sector, no en una lista única.
+  y corta por sector, no en una lista única. Es además un **corte inicial**: después de él,
+  PROINVERSIÓN decide cuáles puede desarrollar según el límite de capacidad de financiamiento y su
+  capacidad operativa.
 
 Después del corte, y ya fuera del puntaje, operan dos restricciones: el **límite de capacidad de
 financiamiento** aprobado por el MEF y la **capacidad operativa** de PROINVERSIÓN.
@@ -67,29 +69,50 @@ financiamiento** aprobado por el MEF y la **capacidad operativa** de PROINVERSI�
 Aplicamos la metodología a los **73 proyectos APP** que hoy están en Formulación (36) y Estructuración
 (37), por **US$ 29 057 millones**, distribuidos en 8 sectores.
 
-| | Sectorial *(lo que manda la norma)* | General *(extensión para asignar presupuesto)* |
-|---|---:|---:|
-| Proyectos sobre el corte | **27 de 73** | **22 de 73** |
-| Inversión comprometida | **US$ 8 632 MM** | US$ 7 188 MM |
-| Participación del portafolio | 30 % | 25 % |
+| Corte sectorial *(lo que manda la norma)* | |
+|---|---:|
+| Proyectos sobre el corte | **27 de 73** |
+| Inversión comprometida | **US$ 8 529 MM** |
+| Participación del portafolio | 29 % |
 
 **Primero de cada sector** — Terminal Internacional de Chimbote (Transporte, 0.853), Masificación del
 Gas Natural Arequipa-Moquegua-Tacna (Hidrocarburos, 0.840), Hospital Militar (Salud, 0.784),
-Chavimochic III (Agricultura e irrigación, 0.718), Desaladora Lima Norte (Agua y saneamiento, 0.689),
-Teleférico Huascarán (Turismo, 0.643), Colegios Cusco (Educación, 0.633).
+Chavimochic III (Agricultura e irrigación, 0.718), PTAR Trujillo (Agua y saneamiento, 0.708),
+Teleférico Huascarán (Turismo, 0.643), Colegios Cusco (Educación, 0.633), Centro de Gestión y
+Monitoreo Tecnológico (Tecnología, 1.000 — el sector tiene 2 proyectos y la reponderación deja solo
+2 indicadores en juego, así que el puntaje no es comparable con el resto).
 
-## 4. Tres hallazgos para la decisión
+**El ranking general no vuelve a cortar.** Toma a esos 27 y los reordena con un único juego de pesos,
+para que los puntajes sean comparables entre sectores y el límite de capacidad de financiamiento se
+pueda repartir sobre una sola lista. Los 8 sectores siguen representados.
 
-**El indicador 2 decide la cartera.** Con 16 % de peso —el más alto— y la mayor capacidad de
-discriminación observada (Δ 0.26 entre seleccionados y resto), la clasificación autofinanciada
-frente a cofinanciada es lo que más mueve el ranking. Es también el dato más barato de precisar: 42
-proyectos requieren solo revisar si el contrato prevé tarifa o peaje al usuario.
+## 4. Cuatro hallazgos para la decisión
 
-**Cortar en una sola lista concentra la cartera en Transporte.** Si el presupuesto se asigna a nivel
-general en vez de por sector, Transporte pasa de 37 % del portafolio a **68 % de la selección**, y
-**Salud, Turismo y Educación quedan en cero**: 18 proyectos, la cuarta parte del portafolio, sin un
-solo seleccionado. El corte sectorial de la norma existe precisamente para evitarlo. Es una decisión
-de política, no un resultado técnico.
+**El indicador 2 es el supuesto más caro y el más barato de cerrar.** Tiene el peso más alto (16 %) y
+descansa entero en una aproximación: el portafolio publica «cofinanciada» sin distinguir la total
+(1 punto) de la parcial (2 puntos), y las 66 cofinanciadas se asumen **parciales**. Cambiar ese
+supuesto mueve la cartera —con «total» entra el Terminal Portuario de Tacna y sale la Carretera
+Empalme 1B–Buenos Aires–Canchaque— y desplaza los cortes de Transporte, Agua y saneamiento,
+Hidrocarburos y Tecnología. Es también el dato más barato de precisar: 42 proyectos requieren solo
+revisar si el contrato prevé tarifa o peaje al usuario. Mientras no se cierre, la sensibilidad del
+ranking a esa sola decisión es el punto más débil frente al MEF.
+
+**Cortar en una sola lista concentraría la cartera en Transporte.** Es la razón por la que el corte
+se aplica solo por sector. Si en vez de eso se cortara el percentil 70 sobre los 73 proyectos juntos,
+Transporte pasaría de 37 % del portafolio a **73 % de la selección**, y **Salud, Turismo, Educación y
+Tecnología quedarían en cero**: 20 proyectos, más de la cuarta parte del portafolio, sin un solo
+seleccionado. El corte sectorial de la norma existe precisamente para evitarlo.
+
+**Siete de los 27 entran empatados en la línea de corte, y la norma no dice cómo desempatar.** El
+numeral 4 define el corte a la vez como «el percentil 70 de los puntajes» y como «el 30 % con los
+puntajes más altos». Sin empates las dos frases coinciden; con empates no. Cuatro de los cinco
+teleféricos de Turismo sacan exactamente 0.6250, que *es* el percentil 70 del sector, así que por
+umbral pasa el 100 % del sector; en Salud tres hospitales empatan en 0.7460 y el sector pasa 4 de 10.
+No hay regla de desempate en los Lineamientos ni en sus seis anexos, así que la jerarquía no inventa
+una: deja pasar a todos y los marca. El propio numeral 4 llama a esto **corte inicial** y encarga la
+selección final a PROINVERSIÓN según el límite de capacidad de financiamiento y su capacidad
+operativa. Es el supuesto que más conviene declarar expresamente en el informe de sustento, porque el
+MEF revisa «la coherencia entre los resultados obtenidos y el orden de priorización propuesto».
 
 **Seis de los 27 seleccionados no tienen la capacidad presupuestal resuelta.** Según el dashboard
 APP-PA-OxI de ProInversión, están en «Por solicitar al Sector», «Solicitado al Sector» o «No tiene
@@ -104,7 +127,7 @@ El portafolio público no expone todo lo que la norma pide. De las **489 calific
 | Cómo se cierra | Calificaciones | Qué requiere |
 |---|---:|---|
 | **En la aplicación** | **78** | Marcar las provincias reales (ind. 3) y la macrozona que manda (ind. 6) |
-| **Con el contrato o la ficha** | **44** | Cofinanciada total vs. parcial (ind. 2); monto de inversión no publicado (ind. 5) |
+| **Con el contrato o la ficha** | **44** | Confirmar si la cofinanciada es total o parcial (ind. 2, hoy se asume parcial); monto de inversión no publicado (ind. 5) |
 | **Con el estudio técnico** | **180** | Beneficiarios directos (ind. 4), matriz de riesgos (ind. 7), nivel de ingeniería (ind. 8) |
 
 Los indicadores 3, 4, 7 y 8 son proxies por una razón estructural: en el 3 y el 4 falta **resolución

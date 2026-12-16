@@ -255,6 +255,7 @@ table.g tr.opc td{background:var(--surface-2)}
 .tag.entro{color:var(--accent); border-color:var(--accent); background:var(--accent-soft); font-weight:600}
 .tag.salio{color:var(--ink); border-color:var(--ink-3); background:var(--surface-2); font-weight:600}
 .tag.cap{color:var(--warn); border-color:var(--warn)}
+.tag.emp{color:var(--warn); border-color:var(--warn); border-style:dashed}
 .tag.ed{color:var(--warn); border-color:var(--warn)}
 .row .acum{font-family:"IBM Plex Mono",monospace; font-size:12px; text-align:right; color:var(--ink-3)}
 .row .acum b{display:block; font-weight:600; color:var(--ink-2)}
@@ -508,9 +509,9 @@ table.g tr.opc td{background:var(--surface-2)}
 
   <section class="panel c12">
     <header><h3>Lista de prelación</h3><span class="eyebrow" id="subRankG"></span></header>
-    <p class="ph"><b>Extensión a la norma.</b> La RD 002-2026 ordena y corta por sector; esta lista
-      usa un único juego de pesos sobre los 73 proyectos para que los puntajes sean comparables
-      entre sectores, porque el presupuesto se asigna sobre una sola bolsa.</p>
+    <p class="ph"><b>Los seleccionados de cada sector, en un solo orden.</b> El corte lo pone la
+      norma sector por sector; esta lista toma a los que lo pasaron y los reordena con un único
+      juego de pesos, para repartir entre ellos el límite de capacidad de financiamiento.</p>
     <div id="rankingG"></div>
   </section>
 </div>
@@ -555,10 +556,11 @@ table.g tr.opc td{background:var(--surface-2)}
           no contra puertos.</dd>
 
         <dt>Ranking general <span class="en">pestaña propia</span></dt>
-        <dd>Una sola lista con los 73 proyectos y un único corte, en su propia pestaña junto con la
-          curva de presupuesto. <em>Es una extensión a la norma</em>,
-          agregada porque el presupuesto se asigna sobre una sola bolsa. Usa un único juego de pesos
-          para que los puntajes sean comparables entre sectores, y ya no garantiza equilibrio sectorial.</dd>
+        <dd>Los proyectos que pasaron el corte P70 de su sector, reunidos en una sola lista y
+          reordenados por un puntaje calculado con un único juego de pesos, para que sean
+          comparables entre sectores. No vuelve a cortar: el corte ya lo puso la norma dentro de
+          cada sector, así que todos los sectores siguen representados. Sirve para repartir el
+          límite de capacidad de financiamiento, que sí se asigna sobre una sola bolsa.</dd>
 
         <dt>Puesto</dt>
         <dd>La posición dentro del grupo activo. En la pestaña Ranking general cada fila muestra además su puesto
@@ -574,6 +576,16 @@ table.g tr.opc td{background:var(--surface-2)}
           dirección; el color no significa nada, porque bajar no es «malo». Un proyecto puede moverse
           <em>sin que nadie toque sus supuestos</em>: lo desplazan los demás, y eso también corre el
           percentil 70 del sector.</dd>
+
+        <dt>Empate en la línea</dt>
+        <dd>El proyecto saca exactamente el puntaje del percentil 70 de su sector. El numeral 4 de
+          los Lineamientos define el corte a la vez como «el percentil 70 de los puntajes» y como
+          «el 30 % con los puntajes más altos»: sin empates las dos frases coinciden, con empates no,
+          y el umbral deja pasar más del 30 % del sector. La norma <em>no fija regla de desempate</em>,
+          así que la app no inventa una: marca el empate y deja pasar a todos. El propio numeral 4
+          llama a esto «corte inicial» y encarga la selección final a PROINVERSIÓN según el límite de
+          capacidad de financiamiento y su capacidad operativa. Es un supuesto que debe quedar
+          registrado en el informe de sustento de la priorización.</dd>
 
         <dt>Entró / Salió</dt>
         <dd>El proyecto cruzó la línea de corte respecto de la línea base. Son los dos únicos cambios
@@ -742,7 +754,7 @@ table.g tr.opc td{background:var(--surface-2)}
         <dd>Requiere cofinanciamiento del Estado o garantías que demandan recursos públicos. La escala
           distingue <em>total</em> (1 punto, sin ingresos propios) de <em>parcial</em> (2 puntos, con
           ingresos propios que cubren una parte), pero ProInversión solo publica la categoría genérica:
-          por eso este dashboard asume total y marca el indicador como proxy.</dd>
+          por eso este dashboard asume parcial y marca el indicador como proxy.</dd>
 
         <dt>Iniciativa estatal / iniciativa privada</dt>
         <dd>Quién originó el proyecto: la entidad pública, o un privado que lo propuso por su cuenta.</dd>
@@ -852,11 +864,18 @@ function calificar(p){
           nota: p.pni || "No identificado en el portafolio priorizado del PNI 2026-2031."};
 
   // La escala distingue cofinanciada total (1) de parcial (2), pero ProInversión solo
-  // publica cofinanciada / autofinanciada: dar por total a las 66 cofinanciadas es un supuesto.
-  const auto2 = p.modalidad==="Autofinanciada" ? 3 : 1;
-  c[2] = {pt:O(p,"i2",auto2), origen: p.modalidad==="Autofinanciada" ? "auto" : "proxy", edit:editado(p,"i2"),
-          nota: p.modalidad==="Autofinanciada" ? "Clasificación autofinanciada del portafolio: la escala le asigna 3 sin ambigüedad."
-              : "El portafolio solo dice «cofinanciada»; se asume total. Elevar a 2 si el proyecto percibe tarifas o peajes de los usuarios."};
+  // publica cofinanciada / autofinanciada: dar por parcial a las 66 cofinanciadas es un supuesto.
+  const auto2 = p.modalidad==="Autofinanciada" ? 3 : 2;
+  // Valor efectivo del indicador 2: es el que manda en todo lo que dependa de la
+  // clasificación, no el campo del portafolio, que el analista puede haber reclasificado.
+  const ef2 = O(p,"i2",auto2);
+  c[2] = {pt:ef2, origen: (editado(p,"i2")||p.modalidad==="Autofinanciada") ? "auto" : "proxy",
+          edit:editado(p,"i2"),
+          nota: editado(p,"i2")
+              ? "Reclasificado por el analista. El portafolio lo publica como "+p.modalidad.toLowerCase()+"."
+              : p.modalidad==="Autofinanciada"
+              ? "Clasificación autofinanciada del portafolio: la escala le asigna 3 sin ambigüedad."
+              : "El portafolio solo dice «cofinanciada»; se asume parcial. Bajar a 1 si el proyecto no percibe tarifas ni peajes de los usuarios."};
 
   const provSel = O(p,"i3_prov", null);
   let tasa = O(p,"i3_tasa", null);
@@ -898,10 +917,18 @@ function calificar(p){
           nota:"Anexo 4 ("+p.anexo4.sector+" / "+p.anexo4.subsector+") × Anexo 5 → "+det.join(" · ")+
                (mzs.length>1 ? ". Promedio de las "+mzs.length+" macrozonas del ámbito." : ".")};
 
-  const auto7 = p.modalidad==="Autofinanciada" ? 3 : 2;
-  c[7] = {pt:O(p,"i7",auto7), origen:"proxy", edit:editado(p,"i7"),
-          nota: p.modalidad==="Autofinanciada" ? "Supuesto: la demanda y el financiamiento se transfieren al privado."
-              : "Supuesto: transferencia media en esquemas cofinanciados. Ajustar con la matriz de riesgos preliminar."};
+  // Cuanto más se paga el proyecto con lo que cobra a sus usuarios, más riesgo de demanda y
+  // de financiamiento queda del lado del concesionario. Las tres clases del indicador 2
+  // ordenan exactamente eso, así que el supuesto de transferencia las sigue una a una.
+  // Editar el 7 mantiene prioridad sobre lo derivado.
+  const NOTA7 = {1:"Supuesto: cofinanciada total, sin ingresos propios; el Estado retiene la demanda y el financiamiento.",
+                 2:"Supuesto: cofinanciada parcial, con ingresos propios que cubren una parte; transferencia media.",
+                 3:"Supuesto: autofinanciada; la demanda y el financiamiento se transfieren al concesionario."};
+  c[7] = {pt:O(p,"i7",ef2), origen:"proxy", edit:editado(p,"i7"),
+          nota: editado(p,"i7")
+              ? "Nivel de transferencia declarado por el analista."
+              : NOTA7[ef2]+" Confirmar con la matriz de riesgos preliminar."
+                + (editado(p,"i2") ? " Sigue la reclasificación del indicador 2." : "")};
 
   const auto8 = p.es_oym ? (p.fase==="Estructuración"?4:1) : (p.fase==="Estructuración"?3:2);
   c[8] = {pt:O(p,"i8",auto8), origen:"proxy", edit:editado(p,"i8"), oym:p.es_oym,
@@ -934,7 +961,7 @@ function percentil(arr,q){
   const k = (d.length-1)*q/100, f = Math.floor(k), c = Math.min(f+1,d.length-1);
   return d[f] + (d[c]-d[f])*(k-f);
 }
-function evaluar(g, base, s, campo){
+function puntuar(g, base, s, campo){
   const c = campo || "_c";
   const constantes = FIJOS.filter(i => new Set(g.map(p=>Math.round(p[c][i].v*1e6))).size===1);
   let w = Object.assign({}, base), excl = [];
@@ -949,10 +976,21 @@ function evaluar(g, base, s, campo){
     p["_w"+s] = w; p["_excl"+s] = excl;
     p["_pt"+s] = Object.keys(w).reduce((a,i)=>a + w[i]*p[c][i].v, 0);
   }
+  return {excl, w};
+}
+function evaluar(g, base, s, campo){
+  const {excl, w} = puntuar(g, base, s, campo);
   g.sort((a,b)=>b["_pt"+s]-a["_pt"+s]);
   const corte = percentil(g.map(p=>p["_pt"+s]), 70);
-  g.forEach((p,n)=>{ p["_rk"+s]=n+1; p["_corte"+s]=corte; p["_sel"+s] = p["_pt"+s] >= corte - 1e-9; });
-  return {corte, excl, w};
+  // El numeral 4 define el corte a la vez como «el percentil 70 de los puntajes» y como
+  // «el 30 % con los puntajes más altos», y no fija regla de desempate. Cuando varios
+  // proyectos empatan justo en la línea, el umbral deja pasar más del 30 % del sector.
+  const enLinea = g.filter(p => Math.abs(p["_pt"+s]-corte) <= 1e-9).length;
+  g.forEach((p,n)=>{
+    p["_rk"+s]=n+1; p["_corte"+s]=corte; p["_sel"+s] = p["_pt"+s] >= corte - 1e-9;
+    p["_emp"+s] = enLinea > 1 && Math.abs(p["_pt"+s]-corte) <= 1e-9;
+  });
+  return {corte, excl, w, enLinea};
 }
 const hayEdiciones = () => Object.values(ov).some(o => o && Object.values(o).some(v => v!==undefined && v!==null));
 
@@ -978,33 +1016,57 @@ function jerarquizar(){
   for(const [sector,g] of grupos){
     evaluar(g, base, "B", "_cB");
     const r = evaluar(g, base, "");
-    secciones.push({sector, grupo:g, corte:r.corte, corteB:g[0]._corteB, excl:r.excl});
+    secciones.push({sector, grupo:g, corte:r.corte, corteB:g[0]._corteB, excl:r.excl,
+                    emp:g.filter(p=>p._emp).length, nsel:g.filter(p=>p._sel).length});
   }
   secciones.sort((a,b)=>a.sector.localeCompare(b.sector,"es"));
 
+  // Puntaje general: la reponderación se evalúa sobre todo el universo para que los
+  // puntajes sean comparables entre sectores.
   const todos = universo.slice();
-  evaluar(todos, base, "gB", "_cB");
-  const rg = evaluar(todos, base, "g");
+  puntuar(todos, base, "gB", "_cB");
+  const rg = puntuar(todos, base, "g");
+
+  // El ranking general lo componen solo los proyectos que pasaron el corte de su sector:
+  // la norma ordena y corta por sector, y el orden general sirve para repartir presupuesto
+  // entre los ya seleccionados.
+  for(const p of todos){ p._rkg = null; p._rkgB = null; p._acum = null; p._fin = false; }
+  const gen  = todos.filter(p=>p._sel).sort((a,b)=>b._ptg-a._ptg);
+  const genB = todos.filter(p=>p._selB).sort((a,b)=>b._ptgB-a._ptgB);
+  gen.forEach((p,n)  => { p._rkg  = n+1; });
+  genB.forEach((p,n) => { p._rkgB = n+1; });
   let acum = 0;
-  for(const p of todos){
+  for(const p of gen){
     acum += p.monto_usd_mm || 0;
     p._acum = acum;
     p._fin = !cfg.presu || acum <= cfg.presu;
   }
-  return {secciones, general:{sector:"Ranking general", grupo:todos, corte:rg.corte,
-          corteB:todos[0]._cortegB, excl:rg.excl}, universo};
+  return {secciones, general:{sector:"Ranking general", grupo:gen, excl:rg.excl,
+          emp:gen.filter(p=>p._emp).length,
+          empSec:[...new Set(gen.filter(p=>p._emp).map(p=>p[cfg.sector]))]}, universo};
 }
+
+// Clasificación efectiva del proyecto: la etiqueta de la escala del indicador 2 tal como
+// quedó tras las ediciones, que puede diferir de la que publica el portafolio.
+const modalidadEf = p => {
+  const e = p._c && P.escala2.find(x => x[1] === p._c[2].pt);
+  return e ? e[0] : p.modalidad;
+};
 
 const GEN = () => cfg.tab==="general";
 const W  = p => GEN() ? p._wg : p._w;
 const PT = p => GEN() ? p._ptg : p._pt;
 const RK = p => GEN() ? p._rkg : p._rk;
-const SEL = p => GEN() ? p._selg : p._sel;
-const CORTE = p => GEN() ? p._corteg : p._corte;
+// La selección es siempre la del corte sectorial: el ranking general solo reordena
+// a los ya seleccionados, no vuelve a cortar.
+const SEL = p => p._sel;
+const CORTE = p => p._corte;
 const PTB = p => GEN() ? p._ptgB : p._ptB;
 const RKB = p => GEN() ? p._rkgB : p._rkB;
-const SELB = p => GEN() ? p._selgB : p._selB;
-const MOV = p => RKB(p) - RK(p);
+const SELB = p => p._selB;
+// Un proyecto que entra o sale de la selección no está en ambos rankings: el
+// movimiento de puesto no aplica y lo cuentan las etiquetas Entró / Salió.
+const MOV = p => (RK(p)==null || RKB(p)==null) ? 0 : RKB(p) - RK(p);
 const DPT = p => PT(p) - PTB(p);
 const EDIT = p => { const o = ov[p.id]; return !!(o && Object.values(o).some(v => v!==undefined && v!==null)); };
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
@@ -1052,13 +1114,6 @@ function graficoCurva(r, dest){
   s += '<polygon points="'+m.l+','+(m.t+ih)+' '+pts+' '+X(g.length-1).toFixed(1)+','+(m.t+ih)+'" fill="var(--mark-sel)" opacity=".1"/>';
   s += '<polyline points="'+pts+'" fill="none" stroke="var(--mark-sel)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
 
-  const nSel = g.filter(p=>p._selg).length;
-  if(nSel && nSel<g.length){
-    const xc = X(nSel-1);
-    s += '<line x1="'+xc.toFixed(1)+'" y1="'+m.t+'" x2="'+xc.toFixed(1)+'" y2="'+(m.t+ih)+'" stroke="var(--mark-sel)" stroke-width="2" opacity=".5"/>';
-    const anchor = xc > w*0.62 ? "end" : "start", dx = anchor==="end" ? -7 : 7;
-    s += '<text class="val" x="'+(xc+dx).toFixed(1)+'" y="'+(m.t+13)+'" text-anchor="'+anchor+'">Corte P70 · '+nSel+' proyectos · US$ '+fmt0(g[nSel-1]._acum)+' MM</text>';
-  }
   if(cfg.presu && cfg.presu<=maxY){
     const yl = Y(cfg.presu);
     s += '<line x1="'+m.l+'" y1="'+yl.toFixed(1)+'" x2="'+(w-m.r)+'" y2="'+yl.toFixed(1)+'" stroke="var(--mark-lim)" stroke-width="2" stroke-dasharray="6 4"/>';
@@ -1111,10 +1166,8 @@ function graficoDispersion(r){
   filas.forEach((f,k) => {
     const cy = m.t + k*fh + fh/2;
     s += '<text class="cat" x="'+(m.l-10)+'" y="'+(cy+4)+'" text-anchor="end">'+esc(f.sector.length>24?f.sector.slice(0,22)+"…":f.sector)+'</text>';
-    if(!GEN()){
-      const xc = X(f.corte);
-      s += '<line x1="'+xc.toFixed(1)+'" y1="'+(cy-21)+'" x2="'+xc.toFixed(1)+'" y2="'+(cy+21)+'" stroke="var(--mark-sel)" stroke-width="2" opacity=".45"/>';
-    }
+    const xc = X(f.corte);
+    s += '<line x1="'+xc.toFixed(1)+'" y1="'+(cy-21)+'" x2="'+xc.toFixed(1)+'" y2="'+(cy+21)+'" stroke="var(--mark-sel)" stroke-width="2" opacity=".45"/>';
     // Enjambre: desplaza el punto en vertical cuando choca con uno ya colocado,
     // para que los sectores densos no se conviertan en una mancha.
     const puestos = [];
@@ -1130,11 +1183,6 @@ function graficoDispersion(r){
         +  '<title>'+esc(p.nombre_corto)+' — '+PT(p).toFixed(3)+'</title></circle>';
     }
   });
-  if(GEN()){
-    const xc = X(r.general.corte);
-    s += '<line x1="'+xc.toFixed(1)+'" y1="'+m.t+'" x2="'+xc.toFixed(1)+'" y2="'+(m.t+ih)+'" stroke="var(--mark-sel)" stroke-width="2" opacity=".5"/>'
-      +  '<text class="val" x="'+(xc+6).toFixed(1)+'" y="'+(m.t+11)+'">Corte general '+r.general.corte.toFixed(3)+'</text>';
-  }
   s += '<line class="axis" x1="'+m.l+'" y1="'+(m.t+ih)+'" x2="'+(w-m.r)+'" y2="'+(m.t+ih)+'"/>';
 
   document.getElementById("dispersion").innerHTML = svgEl(s, w, h);
@@ -1143,7 +1191,7 @@ function graficoDispersion(r){
     el.style.cursor = "pointer";
     el.addEventListener("mousemove", e => mostrarTip(e, "<b>"+esc(p.nombre_corto)+"</b>"+esc(p[cfg.sector])+
       " · puesto <span>"+RK(p)+"</span><br>Puntaje <span>"+PT(p).toFixed(3)+"</span> vs. corte <span>"+CORTE(p).toFixed(3)+"</span>"+
-      "<br>"+esc(p.fase)+" · "+esc(p.modalidad)));
+      "<br>"+esc(p.fase)+" · "+esc(modalidadEf(p))));
     el.addEventListener("mouseleave", ocultarTip);
     el.addEventListener("click", () => abrir(p));
   });
@@ -1292,9 +1340,9 @@ function kpis(r, dest){
     sec.push([fin.length, "caben en el presupuesto",
       "US$ "+fmt0(fin.reduce((a,p)=>a+(p.monto_usd_mm||0),0))+" MM de US$ "+fmt0(cfg.presu)+" MM"]);
   else if(GEN()){
-    const ceros = r.secciones.filter(f => !f.grupo.some(p=>SEL(p)));
-    sec.push([ceros.length, "sectores sin seleccionados",
-      ceros.length ? ceros.map(f=>f.sector).join(", ") : "todos los sectores conservan al menos uno"]);
+    const conSel = r.secciones.filter(f => f.grupo.some(p=>SEL(p)));
+    sec.push([conSel.length, "sectores representados",
+      conSel.map(f => f.sector+" "+f.grupo.filter(p=>SEL(p)).length).join(" · ")]);
   } else
     sec.push([r.secciones.length, "rankings sectoriales", "un corte P70 por sector"]);
   sec.push([sinCap, "sin capacidad presupuestal",
@@ -1386,7 +1434,7 @@ const COMO_SE_CIERRA = {
   10: [2, "Requiere consulta al Banco de Inversiones del MEF"],
   8:  [3, "Hoy se infiere de la fase del proceso, que no es un nivel de ingeniería"],
   4:  [3, "Hoy se usa la población del ámbito entero como aproximación"],
-  7:  [3, "Hoy se infiere de la modalidad, no de la matriz de riesgos preliminar"]
+  7:  [3, "Se deriva de la clasificación del indicador 2; confirmar con la matriz de riesgos preliminar"]
 };
 const GRUPOS_COLA = {1:"Se cierra en la app", 2:"Necesita el contrato o la ficha del proyecto",
                      3:"Requiere el estudio técnico"};
@@ -1474,13 +1522,22 @@ function renderRanking(r, dest){
     const sec = document.createElement("div");
     sec.className = "sector";
     const alerta = (!GEN() && sec0.grupo.length<4) ? "<em>· muestra pequeña, poder de discriminación limitado</em>" : "";
-    const movio = Math.abs(sec0.corte - sec0.corteB) > 1e-9;
+    const movio = !GEN() && Math.abs(sec0.corte - sec0.corteB) > 1e-9;
     sec.innerHTML = '<div class="sector-head">'+
       (GEN() ? '' : '<h4>'+esc(sec0.sector)+'</h4>')+
       '<span class="eyebrow">'+sec0.grupo.length+' proyectos</span>'+
-      '<div class="meta">Corte P70 = <span class="num">'+sec0.corte.toFixed(4)+'</span>'+
+      '<div class="meta">'+
+      (GEN() ? 'Los que pasaron el corte P70 de su sector, reordenados por puntaje general'+
+               (sec0.emp ? '<br><span style="color:var(--warn)">'+sec0.emp+' entran empatados en la línea '+
+                 'de corte de su sector ('+sec0.empSec.map(esc).join(", ")+'): requieren sustento expreso '+
+                 'en el informe de priorización</span>' : '')
+             : 'Corte P70 = <span class="num">'+sec0.corte.toFixed(4)+'</span>')+
       (movio ? '<br><span style="color:var(--warn)">antes '+sec0.corteB.toFixed(4)+' — el corte también se mueve</span>' : '')+
       (sec0.excl.length ? '<br>Sin variación, no aplicados: '+sec0.excl.join(", ") : '')+
+      (!GEN() && sec0.emp
+        ? '<br><span style="color:var(--warn)">'+sec0.emp+' proyectos empatan en la línea: pasan '+
+          sec0.nsel+' de '+sec0.grupo.length+' ('+Math.round(100*sec0.nsel/sec0.grupo.length)+
+          ' %), sobre el 30 % que cita el numeral 4</span>' : '')+
       (alerta ? '<br>'+alerta : '')+'</div></div>';
     let cortado = false, tope = false;
     for(const p of grupo){
@@ -1489,7 +1546,7 @@ function renderRanking(r, dest){
         tope = true;
       }
       if(!SEL(p) && !cortado && !filtrado){
-        sec.insertAdjacentHTML("beforeend", '<div class="cutline">Percentil 70 — tercio superior '+(GEN()?"del portafolio":"del sector")+'</div>');
+        sec.insertAdjacentHTML("beforeend", '<div class="cutline">Percentil 70 — tercio superior del sector</div>');
         cortado = true;
       }
       sec.appendChild(fila(p));
@@ -1514,9 +1571,16 @@ function fila(p){
   el.onclick = () => abrir(p);
   const tags = [];
   if(GEN()) tags.push('<span class="tag">'+esc(p[cfg.sector])+' · n.º '+p._rk+'</span>');
-  tags.push('<span class="tag">'+esc(p.fase)+'</span>','<span class="tag">'+esc(p.modalidad)+'</span>',
+  const mod = modalidadEf(p), modDif = mod !== p.modalidad;
+  tags.push('<span class="tag">'+esc(p.fase)+'</span>',
+            '<span class="tag'+(modDif?" ed":"")+'"'+
+              (modDif?' title="Reclasificado. El portafolio lo publica como '+esc(p.modalidad)+'"':'')+
+              '>'+esc(mod)+'</span>',
             '<span class="tag">'+esc(p.ambito.length>30?p.ambito.slice(0,28)+"…":p.ambito)+'</span>');
   if(p.pni) tags.push('<span class="tag auto">PNI 2026-2031</span>');
+  if(p._emp) tags.push('<span class="tag emp" title="Su puntaje es exactamente el del percentil 70 de su sector. '+
+    'La norma no fija regla de desempate y llama a esto «corte inicial»: la selección final entre los empatados '+
+    'la define PROINVERSIÓN por capacidad de financiamiento y operativa.">Empate en la línea</span>');
   if(SEL(p) && CAP_ALERTA[p.capacidad_presupuestal])
     tags.push('<span class="tag cap" title="Capacidad presupuestal: '+esc(p.capacidad_presupuestal)+'">Sin cap. presupuestal</span>');
   if(mv && EDIT(p)) tags.push('<span class="tag ed">Editado</span>');
@@ -1598,17 +1662,25 @@ function cerrar(){
 }
 function detalle(){
   const p = actual, b = document.getElementById("dBody"), c = p._c;
-  const etq = GEN() ? "corte general" : "corte sectorial";
   const m = MOV(p), d = DPT(p);
   let h = '<div class="total"><span class="lbl">Puntaje total ponderado<br><span class="num">'+
-          PT(p).toFixed(4)+'</span> vs. '+etq+' <span class="num">'+CORTE(p).toFixed(4)+'</span>'+
+          PT(p).toFixed(4)+'</span>'+
+          (GEN() ? '' : ' vs. corte sectorial <span class="num">'+CORTE(p).toFixed(4)+'</span>')+
           (GEN() ? '<br>Puesto '+p._rk+' en '+esc(p[cfg.sector])+' · acumulado US$ '+fmt0(p._acum)+' MM'
-                 : '<br>Puesto '+p._rkg+' en el ranking general')+
+                 : (p._rkg ? '<br>Puesto '+p._rkg+' en el ranking general'
+                           : '<br>Fuera del ranking general: no pasó el corte de su sector'))+
           (hayEdiciones() && (m!==0 || Math.abs(d)>1e-9)
             ? '<br><span style="color:var(--warn)">Antes de tus ediciones: puesto '+RKB(p)+
               ' con '+PTB(p).toFixed(4)+(m!==0 ? ' ('+(m>0?"subió ":"bajó ")+Math.abs(m)+')' : '')+'</span>'
             : '')+
           '</span><span class="v">'+(SEL(p)?"↑":"↓")+' '+RK(p)+'</span></div>'+
+          (p._emp
+            ? '<p class="note" style="margin:0 0 4px;color:var(--warn)"><b>Empate en la línea de corte:</b> '+
+              'su puntaje es exactamente el percentil 70 de su sector. La norma no fija regla de desempate y '+
+              'llama a este filtro «corte inicial»; la selección final entre los empatados la define '+
+              'PROINVERSIÓN por límite de capacidad de financiamiento y capacidad operativa, y debe quedar '+
+              'sustentada en el informe de priorización.</p>'
+            : '')+
           (p.capacidad_presupuestal
             ? '<p class="note" style="margin:0 0 4px"><b>Capacidad presupuestal:</b> '+
               esc(p.capacidad_presupuestal)+'. Dato del dashboard APP-PA-OxI de ProInversión; la norma '+
@@ -1699,15 +1771,23 @@ function control(p,i,c){
 /* ================= exportación ================= */
 function csv(){
   const r = jerarquizar();
-  const cab = ["Rank general","Puntaje general","Corte P70 general","Sel. general","Acumulado US$ MM","Dentro del presupuesto",
+  const cab = ["Rank general","Puntaje general","Acumulado US$ MM","Dentro del presupuesto",
                "Sector","Rank sector","Puntaje sector","Corte P70 sector","Sel. sector",
-               "Proyecto","Fase","Modalidad","Ambito","Monto US$ MM"];
+               "Empate en la linea",
+               "Proyecto","Fase","Modalidad (portafolio)","Ambito","Monto US$ MM"];
   for(let i=1;i<=10;i++) cab.push("Ind"+i+" pt","Ind"+i+" norm","Ind"+i+" peso general","Ind"+i+" peso sector");
   const filas = [cab];
-  for(const p of r.general.grupo){
-    const f = [p._rkg,p._ptg.toFixed(6),p._corteg.toFixed(6),p._selg?"Si":"No",
-               Math.round(p._acum),cfg.presu?(p._fin?"Si":"No"):"sin limite",
+  // Primero el ranking general (los seleccionados de cada sector); detrás, el resto
+  // del portafolio ordenado por sector y puesto sectorial.
+  const orden = r.universo.slice().sort((a,b) =>
+    (a._rkg?a._rkg:1e9) - (b._rkg?b._rkg:1e9) ||
+    a[cfg.sector].localeCompare(b[cfg.sector],"es") || a._rk - b._rk);
+  for(const p of orden){
+    const f = [p._rkg||"",p._ptg.toFixed(6),
+               p._acum===null?"":Math.round(p._acum),
+               p._rkg?(cfg.presu?(p._fin?"Si":"No"):"sin limite"):"",
                p[cfg.sector],p._rk,p._pt.toFixed(6),p._corte.toFixed(6),p._sel?"Si":"No",
+               p._emp?"Si":"No",
                p.nombre_corto,p.fase,p.modalidad,p.ambito,p.monto_usd_mm||""];
     for(let i=1;i<=10;i++) f.push(p._c[i].pt===null?"":p._c[i].pt, p._c[i].v.toFixed(6),
                                   p._wg[i]!==undefined?p._wg[i].toFixed(6):"", p._w[i]!==undefined?p._w[i].toFixed(6):"");
@@ -1832,7 +1912,8 @@ document.getElementById("fuentes").innerHTML =
   "Cartera de proyectos: portafolio APP de ProInversión, consultado el "+P.fecha_datos+" (fases de Formulación y Estructuración). " +
   "Pobreza monetaria provincial y población: INEI, Mapa de Pobreza Monetaria Provincial y Distrital 2018. " +
   "Portafolio priorizado del PNI 2026-2031: Decreto Supremo N.° 039-2026-EF, tablas 24 a 27. UIT 2026: Decreto Supremo N.° 301-2025-EF. " +
-  "El ranking general es una extensión a la norma, que ordena y corta por sector. " +
+  "El corte lo pone la norma sector por sector; el ranking general solo reordena a los seleccionados " +
+  "con un único juego de pesos para repartir el límite de capacidad de financiamiento. " +
   "Los indicadores marcados como proxy o pendientes usan supuestos de trabajo: la jerarquía es preliminar hasta que el equipo técnico complete la ficha de cada proyecto.";
 
 construirGlosario();
